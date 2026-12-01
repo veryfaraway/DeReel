@@ -4,22 +4,22 @@
     "apple_refurb:https://www.apple.com/kr/shop/refurbished/mac": 1778070215.484579,
     "apple_refurb:https://www.apple.com/shop/refurbished/airpods": 1795193182.629953,
     "apple_refurb:https://www.apple.com/kr/shop/refurbished/airpods": 1795193184.397535,
-    "steam": 1796082774.301139,
-    "gog": 1796082778.09189,
-    "epic": 1796082779.546374,
-    "apple_refurb:https://www.apple.com/shop/refurbished/homepod": 1796082786.400962,
-    "apple_tv": 1796082779.768243
+    "steam": 1796132460.362367,
+    "gog": 1796132462.28181,
+    "epic": 1796132462.788473,
+    "apple_refurb:https://www.apple.com/shop/refurbished/homepod": 1796132469.829773,
+    "apple_tv": 1796132463.001372
   },
   "failures": {
     "epic": {
       "consecutive_failures": 0,
       "last_error_message": "",
-      "updated_at": "2026-11-30T23:52:59.546685+00:00"
+      "updated_at": "2026-12-01T13:41:02.788761+00:00"
     },
     "apple_refurb": {
       "consecutive_failures": 0,
       "last_error_message": "",
-      "updated_at": "2026-11-30T23:53:06.436089+00:00"
+      "updated_at": "2026-12-01T13:41:09.830293+00:00"
     }
   }
 }
