@@ -146,5 +146,9 @@
   "epic:bread-and-fred-1db362:free": {
     "last_sent_at": 1796311953.282038,
     "last_alerted_price": 0.0
+  },
+  "epic:strange-antiquities-e37660:free": {
+    "last_sent_at": 1796374227.418534,
+    "last_alerted_price": 0.0
   }
 }
