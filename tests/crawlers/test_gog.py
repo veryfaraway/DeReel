@@ -1,7 +1,11 @@
-import pytest
+from datetime import UTC
 from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+
 from dereel.crawlers.gog import GogCrawler
 from dereel.models.price_result import PriceResult
+
 
 # ── Mock API 응답 ─────────────────────────────────────────────────────────────
 def _make_prices_response(base_cents: int, final_cents: int, currency: str = "USD") -> dict:
@@ -116,7 +120,7 @@ async def test_fetch_slug_from_product_url(crawler):
     crawler._client.get = AsyncMock(side_effect=mock_get)
 
     results = await crawler.fetch_products(MOCK_PRODUCTS, currency="USD")
-    
+
     assert len(results) == 1
     assert results[0].url == "https://www.gog.com/en/game/real_slug_from_api"
 
@@ -143,13 +147,13 @@ def test_should_notify_free_always_true():
 
 # ── format_message() 테스트 ───────────────────────────────────────────────────
 def test_format_message_on_sale():
-    from datetime import datetime, timezone
+    from datetime import datetime
     crawler = GogCrawler()
     result = PriceResult(
         site="gog", product_id="1207664663", name="The Witcher 3",
         original_price=39.99, current_price=9.99,
         currency="USD", url="https://www.gog.com/game/the_witcher_3_wild_hunt",
-        fetched_at=datetime(2026, 5, 10, 12, 0, tzinfo=timezone.utc),
+        fetched_at=datetime(2026, 5, 10, 12, 0, tzinfo=UTC),
     )
     msg = crawler.format_message(result, target_price=9.99)
 

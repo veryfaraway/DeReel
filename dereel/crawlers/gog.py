@@ -2,7 +2,7 @@ from typing import Any
 
 from loguru import logger
 
-from dereel.core.base_crawler import BaseCrawler
+from dereel.core.base_crawler import PriceCrawler
 from dereel.models.price_result import PriceResult
 
 PRICES_URL  = "https://api.gog.com/products/{product_id}/prices"
@@ -14,12 +14,9 @@ CURRENCY_TO_CC: dict[str, str] = {
 }
 
 
-class GogCrawler(BaseCrawler):
+class GogCrawler(PriceCrawler):
 
     site_name = "gog"
-
-    async def fetch(self, url: str) -> list[PriceResult]:
-        return []
 
     async def fetch_products(
         self,

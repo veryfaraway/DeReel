@@ -1,9 +1,12 @@
 # tests/crawlers/test_apple_refurb.py
 import json
-import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
 from dereel.crawlers.apple_refurb import AppleRefurbCrawler
 from dereel.models.stock_result import StockResult
+
 
 # ── Mock HTML ────────────────────────────────────────────────────────────────
 def _make_html(tiles: list) -> str:

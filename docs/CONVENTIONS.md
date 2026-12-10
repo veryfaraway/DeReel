@@ -24,7 +24,7 @@
 
 | 항목 | 규칙 |
 |---|---|
-| 포맷터 | `black` (라인 길이 100) |
+| 포맷터 | `ruff format` (라인 길이 100) |
 | 린터 | `ruff` |
 | 타입 힌트 | 모든 함수 시그니처에 필수 |
 | 독스트링 | 핵심 모듈 함수에 작성 |
@@ -186,8 +186,10 @@ logger.error(f"{self.site_name} | 파싱 실패 - 구조 변경 의심: {e}")
 ### 3.4 민감 정보 마스킹
 
 ```python
-# ✅ Good — 토큰 마스킹
-token = settings.telegram_bot_token.get_secret_value()
+# 모듈 최상단에서 get_settings()로 토큰 조회 (SecretStr 사용)
+from dereel.core.settings import get_settings
+
+token = get_settings().telegram_bot_token.get_secret_value()
 masked = f"{token[:6]}...{token[-4:]}"
 logger.debug(f"Bot Token: {masked}")   # 7xxxxxx...xKJpB
 
@@ -308,7 +310,7 @@ dereel/
 **규칙 요약**
 - 모든 파일명: `snake_case.py`
 - 테스트 파일: `test_` 접두사 필수 (pytest 자동 인식)
-- 크롤러 파일: 사이트 식별자와 동일하게 (`targets.yaml`의 키와 일치)
+- 크롤러 파일: 사이트 식별자와 동일하게 (`config/*.yaml`의 `site` 값과 일치)
 
 ---
 
@@ -408,7 +410,7 @@ async def test_fetch_apple_refurb():
 
 ## 7. 설정 파일 컨벤션
 
-### 7.1 targets.yaml 수정 규칙
+### 7.1 `config/*.yaml` 수정 규칙
 
 - `enabled: false` 가 기본값 — 명시적으로 `true`로 바꿔야 활성화
 - 새 제품 추가 시 기존 항목 아래에 추가 (알파벳순 정렬 불필요)
@@ -419,6 +421,7 @@ async def test_fetch_apple_refurb():
 
 - `.env`는 절대 커밋 금지 (`.gitignore` 등록 확인)
 - `.env.example`은 실제 값 없이 항상 최신 상태 유지
+- 설정은 `dereel.core.settings.get_settings()`를 통해 지연 로드하며, 민감 값은 `SecretStr` 사용
 - 새 환경변수 추가 시 `.env.example`과 `DEV_SETUP.md` 동시 업데이트
 
 ---

@@ -1,21 +1,22 @@
 import json
 import re
+from typing import Self
 
 from loguru import logger
 from playwright.async_api import async_playwright
 
-from dereel.core.base_crawler import BaseCrawler
+from dereel.core.base_crawler import StockCrawler
 from dereel.models.stock_result import StockResult
 
 _BOOTSTRAP_RE = re.compile(r"window\.REFURB_GRID_BOOTSTRAP\s*=\s*(\{.+?\});\s*\n", re.DOTALL)
 
 
-class AppleRefurbCrawler(BaseCrawler):
+class AppleRefurbCrawler(StockCrawler):
     """Apple 공식 리퍼비시 스토어 재고 크롤러 (Playwright + Bootstrap JSON)."""
 
     site_name = "apple_refurb"
 
-    async def __aenter__(self) -> "AppleRefurbCrawler":
+    async def __aenter__(self) -> Self:
         self._pw = await async_playwright().start()
         self._browser = await self._pw.chromium.launch(headless=True)
         return self

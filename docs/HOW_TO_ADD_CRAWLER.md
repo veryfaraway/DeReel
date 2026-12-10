@@ -10,18 +10,18 @@
 
 ## 개요
 
-DeReel은 **플러그인 구조**로 설계되어 있어, 새 크롤러를 추가할 때  
-기존 코드를 수정하지 않고 **파일 추가 + 설정 변경**만으로 확장할 수 있다.
+DeReel은 `CRAWLER_REGISTRY` 기반 구조로 설계되어 있어, 새 크롤러를 추가할 때  
+기존 핵심 비교/알림 로직을 수정하지 않고 **크롤러 클래스 추가 + 레지스트리/YAML 등록**만으로 확장할 수 있다.
 
 새 크롤러 추가는 총 **7단계**로 이루어진다.
 
 ```
 1단계  사이트 사전 조사
-2단계  크롤러 파일 생성 (BaseCrawler 상속)
-3단계  fetch() 구현 — 데이터 수집
-4단계  parse() 구현 — 데이터 정규화
-5단계  format_message() 구현 — 알림 메시지
-6단계  targets.yaml 등록
+2단계  크롤러 파일 생성 (StockCrawler 또는 PriceCrawler 상속)
+3단계  수집 메서드 구현 (stock: fetch() / price: fetch_products())
+4단계  파싱 로직 구현 및 Result 모델 변환
+5단계  format_message() 구현 (PriceCrawler 필수)
+6단계  CRAWLER_REGISTRY(dereel/run.py) 및 config/*.yaml 등록
 7단계  테스트 작성 및 드라이런 검증
 ```
 
@@ -79,67 +79,32 @@ DeReel은 **플러그인 구조**로 설계되어 있어, 새 크롤러를 추�
 touch dereel/crawlers/{site_name}.py
 ```
 
-### 기본 골격 (복사해서 시작)
+### 기본 골격 (`PriceCrawler` 예시)
 
 ```python
 # dereel/crawlers/{site_name}.py
-"""
-{사이트 전체 이름} 크롤러
-
-수집 방식: {API / HTML 파싱 / Playwright}
-대상 URL:  {엔드포인트 또는 페이지 URL}
-공식 여부: {공식 API / 비공식 API / HTML 파싱}
-"""
-from __future__ import annotations
-
-import asyncio
-import random
-from datetime import datetime, timezone
 from typing import Any
 
-import httpx
+from loguru import logger
 
-from dereel.core.base_crawler import BaseCrawler
-from dereel.models.price_result import PriceResult   # 또는 StockResult
-from dereel.core.message_formatter import fmt_price, fmt_datetime
-
-# ── 상수 ──────────────────────────────────────────
-BASE_URL     = "https://..."
-TIMEOUT      = 30.0
-MIN_DELAY    = 3.0
-MAX_DELAY    = 8.0
+from dereel.core.base_crawler import PriceCrawler
+from dereel.models.price_result import PriceResult
 
 
-class {SiteName}Crawler(BaseCrawler):
-    """
-    {사이트명} 크롤러
+class {SiteName}Crawler(PriceCrawler):
+    site_name = "{site_name}"   # config/*.yaml의 site 값과 일치
 
-    감시 대상:
-        - {설명}
-    알림 트리거:
-        - {설명}
-    """
-
-    site_name = "{site_name}"   # targets.yaml 키와 동일
-
-    # ------------------------------------------------------------------
-    # 3단계: fetch()
-    # ------------------------------------------------------------------
-    async def fetch(self) -> Any:
+    async def fetch_products(
+        self,
+        products: list[dict[str, Any]],
+        currency: str = "KRW",
+    ) -> list[PriceResult]:
         raise NotImplementedError
 
-    # ------------------------------------------------------------------
-    # 4단계: parse()
-    # ------------------------------------------------------------------
-    def parse(self, raw_data: Any) -> list[PriceResult]:
-        raise NotImplementedError
-
-    # ------------------------------------------------------------------
-    # 5단계: format_message()
-    # ------------------------------------------------------------------
-    def format_message(self, diff: dict) -> str:
+    def format_message(self, result: PriceResult, target_price: float) -> str:
         raise NotImplementedError
 ```
+> 재고 감시 크롤러(`type: stock`)는 `StockCrawler`를 상속하고 `async def fetch(self, url: str) -> list[StockResult]`를 구현한다.
 
 ---
 
@@ -356,24 +321,26 @@ def _display_name(self) -> str:
 
 ---
 
-## 6단계 — targets.yaml 등록
+## 6단계 — `CRAWLER_REGISTRY` 및 `config/*.yaml` 등록
+
+1. `dereel/run.py`의 `CRAWLER_REGISTRY`에 `"{site_name}": {SiteName}Crawler`를 추가한다.
+2. 도메인에 맞는 `config/*.yaml`(`games.yaml`, `movies.yaml`, `stock.yaml`, `shopping.yaml`)에 타겟을 추가한다.
 
 ```yaml
-crawlers:
-  # ... 기존 크롤러들 ...
-
-  # ── {사이트 전체 이름} ─────────────────────────────
-  {site_name}:
-    enabled: false            # ← 처음에는 반드시 false로 시작
-    interval_hours: 3
+targets:
+  - site: {site_name}
+    type: price            # 또는 stock
+    interval_hours: 6
+    currency: KRW
+    enabled: false         # 처음에는 false 또는 dry_run: true로 시작
+    dry_run: true
     products:
       - product_id: "test-id-001"
         name: "테스트 제품명"
         target_price: 10000
-        alert_threshold: 50.0
 ```
 
-드라이런 검증 후 `enabled: true`로 변경한다.
+드라이런 검증 후 `enabled: true`, `dry_run: false`로 변경한다.
 
 ---
 
@@ -463,12 +430,8 @@ uv run pytest tests/crawlers/test_{site_name}.py -v
 uv run pytest tests/crawlers/test_{site_name}.py \
     --cov=dereel/crawlers/{site_name} --cov-report=term-missing
 
-# 드라이런 (알림 발송 없이 결과만 출력)
-uv run python -m dereel.run \
-    --type price \
-    --site {site_name} \
-    --dry-run \
-    --log-level DEBUG
+# 드라이런 (YAML에서 dry_run: true 설정 후 실행)
+uv run python -m dereel.run --config config/games.yaml
 ```
 
 ### 7.3 드라이런 통과 기준
@@ -491,17 +454,14 @@ uv run python -m dereel.run \
 ## 최종 체크리스트 (PR 전 확인)
 
 ```
-□ dereel/crawlers/{site_name}.py 생성
-□ fetch() / parse() / format_message() 구현 완료
-□ parse()에서 KeyError 처리 및 _alert_structure_change() 연결
+□ dereel/crawlers/{site_name}.py 생성 (StockCrawler 또는 PriceCrawler 상속)
+□ fetch() 또는 fetch_products() + format_message() 구현 완료
+□ dereel/run.py의 CRAWLER_REGISTRY 등록
 □ tests/crawlers/test_{site_name}.py 작성
-□ 테스트 커버리지 80% 이상
-□ 드라이런 통과
-□ Telegram 실제 알림 수신 확인 (1회)
-□ config/targets.yaml 섹션 추가 (enabled: true 전환)
-□ FEATURES.md 업데이트
-□ CRAWLING_STRATEGY.md 사이트별 전략 섹션 추가
-□ CHANGELOG.md 기록
+□ uv run ruff check dereel/ tests/ && uv run mypy dereel/ && uv run pytest 통과
+□ dry_run: true 상태에서 로컬 실행 확인
+□ config/*.yaml 반영 (enabled: true, dry_run: false)
+□ README.md, TARGETS_GUIDE.md, FEATURES.md, CHANGELOG.md 업데이트
 □ 커밋: feat(crawler): {사이트명} 크롤러 구현
 ```
 
@@ -511,10 +471,11 @@ uv run python -m dereel.run \
 
 | 파일 | 방식 | 참고 포인트 |
 |---|---|---|
-| `apple_refurb.py` | JSON API | 가장 단순한 구조, 입문용 |
-| `steam.py` | API + 순차 조회 | 복수 제품 + 딜레이 패턴 |
-| `coupang.py` | API + HMAC 인증 | 서명 생성 로직 참고 |
-| `amazon.py` | Playwright | 헤드리스 브라우저 패턴 |
+| `apple_refurb.py` | Playwright + Bootstrap JSON | `StockCrawler` 구현 패턴 |
+| `steam.py` | API + HTML 스크래핑 | `PriceCrawler`, App/Package/Bundle 분기 |
+| `gog.py` | REST API | `PriceCrawler`, 2단계 조회(가격 + slug) |
+| `epic.py` | 프로모션 JSON API | `PriceCrawler`, `products=[]` 전체/watchlist 처리 |
+| `apple_tv.py` | UTS v3 JSON API | `PriceCrawler`, 정규식 ID 추출 |
 
 ---
 

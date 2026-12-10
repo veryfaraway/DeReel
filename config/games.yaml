@@ -12,9 +12,9 @@ targets:
       - bundle_id: "6588"
         name: "Monkey Island Collection"
         target_price: 20000
-      - app_id: "32310"
-        name: "Indiana Jones and the Last Crusade"
-        target_price: 5000
+      - app_id: "6010"
+        name: "Indiana Jones® and the Fate of Atlantis"
+        target_price: 2500
       - package_id: "2102"
         name: "LucasArts Adventure Pack"
         target_price: 8000

@@ -1,3 +1,6 @@
+from functools import lru_cache
+
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -7,7 +10,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
     )
 
-    telegram_bot_token: str
+    telegram_bot_token: SecretStr
     telegram_chat_id: str
 
     log_level: str = "INFO"
@@ -15,5 +18,7 @@ class Settings(BaseSettings):
     storage_type: str = "json"
 
 
-
-settings = Settings()  # type: ignore[call-arg]
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """환경변수/.env에서 Settings를 지연 로드해 캐싱한다."""
+    return Settings()  # type: ignore[call-arg]

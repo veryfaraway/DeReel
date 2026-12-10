@@ -5,7 +5,7 @@ from typing import Any
 from bs4 import BeautifulSoup
 from loguru import logger
 
-from dereel.core.base_crawler import BaseCrawler
+from dereel.core.base_crawler import PriceCrawler
 from dereel.models.price_result import PriceResult
 
 STEAM_API_URL = "https://store.steampowered.com/api/appdetails"
@@ -22,11 +22,9 @@ CURRENCY_TO_CC: dict[str, str] = {
 }
 
 
-class SteamCrawler(BaseCrawler):
+class SteamCrawler(PriceCrawler):
 
-    async def fetch(self, url: str) -> list[PriceResult]:
-        """추상 메서드 구현체 (실제 조회는 fetch_products를 사용)."""
-        return []
+    site_name = "steam"
 
     async def fetch_products(
         self,
@@ -223,16 +221,22 @@ class SteamCrawler(BaseCrawler):
         )
 
     def format_message(self, result: PriceResult, target_price: float) -> str:
-        symbol = "₩" if result.currency == "KRW" else ""
+        symbol = "₩" if result.currency == "KRW" else ("$" if result.currency == "USD" else "")
         suffix = "" if symbol else f" {result.currency}"
+        fmt = ",.0f" if result.currency == "KRW" else ",.2f"
 
         if result.is_free:
             price_line = "🎁 무료 전환!"
         else:
+            discount_pct = (
+                round((1 - result.current_price / result.original_price) * 100)
+                if result.original_price > 0 else 0
+            )
             price_line = (
-                f"💸 현재가: {symbol}{result.current_price:,.0f}{suffix}\n"
-                f"📌 원가:   {symbol}{result.original_price:,.0f}{suffix}\n"
-                f"🎯 목표가: {symbol}{target_price:,.0f}{suffix}"
+                f"💸 현재가: {symbol}{result.current_price:{fmt}}{suffix}"
+                + (f" ({discount_pct}% 할인)" if discount_pct > 0 else "") + "\n"
+                f"📌 원가:   {symbol}{result.original_price:{fmt}}{suffix}\n"
+                f"🎯 목표가: {symbol}{target_price:{fmt}}{suffix}"
             )
 
         return (

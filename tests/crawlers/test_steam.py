@@ -1,9 +1,11 @@
 # tests/crawlers/test_steam.py
+from datetime import UTC
+from unittest.mock import AsyncMock, MagicMock
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch, AsyncMock
+
 from dereel.crawlers.steam import SteamCrawler
 from dereel.models.price_result import PriceResult
-
 
 MOCK_CONFIG_PRODUCTS = [
     {"app_id": "1245620", "name": "Elden Ring", "target_price": 33000},
@@ -115,18 +117,19 @@ def test_should_notify_free_always_true():
 
 
 def test_format_message_on_sale():
-    from datetime import datetime, timezone
+    from datetime import datetime
     crawler_sync = SteamCrawler()
     result = PriceResult(
         site="steam", product_id="1245620", name="Elden Ring",
         original_price=66000, current_price=33000,
         currency="KRW", url="https://store.steampowered.com/app/1245620",
-        fetched_at=datetime(2026, 5, 7, 11, 30, tzinfo=timezone.utc),
+        fetched_at=datetime(2026, 5, 7, 11, 30, tzinfo=UTC),
     )
     msg = crawler_sync.format_message(result, target_price=33000)
     assert "Elden Ring" in msg
     assert "33,000" in msg
     assert "66,000" in msg
+    assert "50% 할인" in msg
     assert "Steam" in msg
 
 
@@ -249,4 +252,9 @@ async def test_fetch_app_id_fallback_to_package(crawler):
     assert results[0].original_price == 20000.0
     assert results[0].current_price == 10000.0
     assert results[0].url == "https://store.steampowered.com/sub/6588"
+
+
+def test_site_name_class_variable():
+    assert SteamCrawler.site_name == "steam"
+
 

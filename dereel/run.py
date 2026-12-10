@@ -1,15 +1,17 @@
 import argparse
 import asyncio
 import glob
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 import yaml  # type: ignore[import-untyped]
 from loguru import logger
 
 from dereel.core.alert_history import AlertHistory
+from dereel.core.base_crawler import BaseCrawler, PriceCrawler, StockCrawler
 from dereel.core.comparator import Comparator
 from dereel.core.notifier import Notifier
-from dereel.core.settings import settings
+from dereel.core.settings import get_settings
 from dereel.core.storage import get_storage
 from dereel.crawlers.apple_refurb import AppleRefurbCrawler
 from dereel.crawlers.apple_tv import AppleTvCrawler
@@ -17,7 +19,7 @@ from dereel.crawlers.epic import EpicCrawler
 from dereel.crawlers.gog import GogCrawler
 from dereel.crawlers.steam import SteamCrawler
 
-CRAWLER_REGISTRY = {
+CRAWLER_REGISTRY: dict[str, Callable[[], BaseCrawler]] = {
     "apple_refurb": AppleRefurbCrawler,
     "apple_tv": AppleTvCrawler,
     "steam": SteamCrawler,
@@ -34,7 +36,8 @@ async def run(config_path: str) -> None:
         logger.debug(f"[{config_path}] targets 없음 — 스킵")
         return
 
-    storage = get_storage(settings.storage_type, data_dir=settings.data_dir)
+    app_settings = get_settings()
+    storage = get_storage(app_settings.storage_type, data_dir=app_settings.data_dir)
     alert_history = AlertHistory(storage)
     notifier = Notifier()
     comparator = Comparator(storage, alert_history, notifier)
@@ -49,8 +52,8 @@ async def run(config_path: str) -> None:
             logger.debug(f"[{site}] 비활성화 — 스킵")
             continue
 
-        crawler_cls = CRAWLER_REGISTRY.get(site)
-        if not crawler_cls:
+        crawler_factory = CRAWLER_REGISTRY.get(site)
+        if not crawler_factory:
             logger.warning(f"등록되지 않은 크롤러: {site}")
             continue
 
@@ -69,17 +72,31 @@ async def run(config_path: str) -> None:
                 continue
 
         try:
-            async with crawler_cls() as crawler:  # type: ignore[abstract]
+            async with crawler_factory() as crawler:
                 if target_type == "stock":
+                    if not isinstance(crawler, StockCrawler):
+                        logger.warning(f"[{site}] StockCrawler가 아닙니다 — 스킵")
+                        continue
                     url = target["url"]
-                    results = await crawler.fetch(url)
-                    await comparator.compare_stock(site, results, dry_run=dry_run)
+                    stock_results = await crawler.fetch(url)
+                    await comparator.compare_stock(
+                        site, stock_results, dry_run=dry_run, state_scope=url
+                    )
 
                 elif target_type == "price":
+                    if not isinstance(crawler, PriceCrawler):
+                        logger.warning(f"[{site}] PriceCrawler가 아닙니다 — 스킵")
+                        continue
                     products = target.get("products", [])
                     currency = target.get("currency", "USD")
-                    results = await crawler.fetch_products(products, currency=currency)  # type: ignore[attr-defined]
-                    await comparator.compare_price(site, results, products, dry_run=dry_run)
+                    price_results = await crawler.fetch_products(products, currency=currency)
+                    await comparator.compare_price(
+                        site,
+                        price_results,
+                        products,
+                        dry_run=dry_run,
+                        formatter=crawler.format_message,
+                    )
 
             storage.save_crawled_at(schedule_key, datetime.now(UTC))
             storage.reset_failures(site)

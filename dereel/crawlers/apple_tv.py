@@ -3,7 +3,7 @@ from typing import Any
 
 from loguru import logger
 
-from dereel.core.base_crawler import BaseCrawler
+from dereel.core.base_crawler import PriceCrawler
 from dereel.models.price_result import PriceResult
 
 UTS_MOVIE_API_URL = "https://uts-api.itunes.apple.com/uts/v3/movies/{movie_id}"
@@ -20,13 +20,10 @@ KR_STORE_PARAMS: dict[str, str] = {
 }
 
 
-class AppleTvCrawler(BaseCrawler):
+class AppleTvCrawler(PriceCrawler):
     """Apple TV 한국 스토어 영화 구매 가격 크롤러 (UTS v3 API)."""
 
     site_name = "apple_tv"
-
-    async def fetch(self, url: str) -> list[PriceResult]:
-        return []
 
     async def fetch_products(
         self,

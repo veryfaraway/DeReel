@@ -1,6 +1,9 @@
 # tests/crawlers/test_epic.py
-import pytest
+from datetime import UTC
 from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+
 from dereel.crawlers.epic import EpicCrawler
 from dereel.models.price_result import PriceResult
 
@@ -142,12 +145,12 @@ async def test_fetch_free_game_with_null_price_info(crawler):
 
 
 def test_format_message():
-    from datetime import datetime, timezone
+    from datetime import datetime
     result = PriceResult(
         site="epic", product_id="transistor", name="Transistor",
         original_price=14900, current_price=0, currency="KRW",
         url="https://store.epicgames.com/ko/p/transistor",
-        fetched_at=datetime(2026, 5, 29, 12, 0, tzinfo=timezone.utc),
+        fetched_at=datetime(2026, 5, 29, 12, 0, tzinfo=UTC),
     )
     msg = EpicCrawler().format_message(result, target_price=0)
     assert "Transistor" in msg
@@ -158,7 +161,7 @@ def test_format_message():
 
 def test_extract_slug():
     crawler = EpicCrawler()
-    
+
     # 1. catalogNs mappings
     item1 = {
         "id": "uuid-123",
@@ -185,3 +188,8 @@ def test_extract_slug():
         "id": "uuid-123"
     }
     assert crawler._extract_slug(item4) == "uuid-123"
+
+
+def test_site_name_class_variable():
+    assert EpicCrawler.site_name == "epic"
+

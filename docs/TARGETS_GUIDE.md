@@ -14,6 +14,7 @@ DeReel은 코드를 수정하지 않고 YAML 설정 파일만으로 감시 대�
 ```
 config/
   ├── games.yaml      # 게임 가격/무료 감시 (Steam, GOG, Epic)
+  ├── movies.yaml     # 영화 구매가 감시 (Apple TV)
   ├── stock.yaml      # 재고 감시 (Apple 리퍼비시)
   └── shopping.yaml   # 이커머스 쇼핑몰 감시 (추후 지원 예정)
 ```
@@ -130,7 +131,27 @@ GOG는 웹 브라우저 URL에 영문 슬러그(slug)가 노출되지만, 내부
 
 ---
 
-## 5. 타겟 검증 절차 (Verification Guide)
+## 5. Apple TV 타겟 등록 가이드 (`config/movies.yaml`)
+
+Apple TV 영화 페이지 URL(`https://tv.apple.com/kr/movie/.../umc.cmc.xxx`)의 `umc.cmc.*` 식별자 또는 전체 URL을 `product_id`에 기재합니다.
+
+```yaml
+targets:
+  - site: apple_tv
+    type: price
+    interval_hours: 6
+    currency: KRW
+    enabled: true
+    dry_run: false
+    products:
+      - product_id: "umc.cmc.535568gf8g1wriibl03pf1vqo"
+        name: "스타더스트 (Stardust, 2007)"
+        target_price: 4000
+```
+
+---
+
+## 6. 타겟 검증 절차 (Verification Guide)
 
 타겟을 추가하거나 수정한 후 정상 동작을 확인하는 3단계 검증 절차입니다.
 
@@ -175,6 +196,19 @@ uv run pytest tests/crawlers/test_gog.py -v
   "
   ```
 
+* **Apple TV 단일 타겟 확인**:
+  ```bash
+  uv run python -c "
+  import asyncio
+  from dereel.crawlers.apple_tv import AppleTvCrawler
+  async def main():
+      async with AppleTvCrawler() as c:
+          res = await c._fetch_one('umc.cmc.535568gf8g1wriibl03pf1vqo', 'Stardust', 'KRW')
+          print(res)
+  asyncio.run(main())
+  "
+  ```
+
 ### 3단계: 전체 연동 드라이런 (Dry-run) 검증
 1. [config/games.yaml](file:///Users/ultimate/Workspace/personal/DeReel/config/games.yaml)에서 테스트할 대상의 `dry_run: true` 여부를 확인합니다.
 2. `interval_hours` 스킵을 방지하기 위해 스케줄 캐시를 초기화합니다:
@@ -191,7 +225,7 @@ uv run pytest tests/crawlers/test_gog.py -v
 
 ---
 
-## 6. 자주 묻는 질문 & 트러블슈팅
+## 7. 자주 묻는 질문 & 트러블슈팅
 
 **Q. Steam 번들 API 호출 시 403 Forbidden 오류가 발생합니다.**  
 → Steam의 `/api/bundledetails` 엔드포인트는 비공개되어 차단됩니다. DeReel의 [SteamCrawler](file:///Users/ultimate/Workspace/personal/DeReel/dereel/crawlers/steam.py)는 `bundle_id` 설정 시 번들 스토어 HTML을 스크래핑해 안전하게 가격을 추출하므로 반드시 `bundle_id` 키를 사용해야 합니다.
@@ -204,7 +238,7 @@ uv run pytest tests/crawlers/test_gog.py -v
 
 ---
 
-## 7. 변경 이력
+## 8. 변경 이력
 
 | 버전 | 날짜 | 내용 | 작성자 |
 |---|---|---|---|

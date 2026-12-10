@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Any
 
 from loguru import logger
@@ -22,9 +23,11 @@ class Comparator:
         site_name: str,
         current: list[StockResult],
         dry_run: bool = False,
+        state_scope: str | None = None,
     ) -> None:
         """이전 재고 상태와 비교해 신규 입고 시 알림을 발송한다."""
-        previous = self._storage.load_state(site_name)
+        raw_state = self._storage.load_state(site_name)
+        previous = self._extract_stock_previous(raw_state, state_scope)
         newly_stocked = []
 
         for result in current:
@@ -38,13 +41,34 @@ class Comparator:
             if not self._alert_history.can_alert(alert_key):
                 continue
             message = self._format_stock_message(result)
-            await self._notifier.send(message, dry_run=dry_run)
-            if not dry_run:
+            sent = await self._notifier.send(message, dry_run=dry_run)
+            if not dry_run and sent:
                 self._alert_history.record(alert_key)
 
-        new_state = {r.product_id: r.in_stock for r in current}
-        self._storage.save_state(site_name, new_state)
+        current_map: dict[str, bool] = {r.product_id: r.in_stock for r in current}
+        if state_scope is not None:
+            scoped_state: dict[str, Any] = {
+                k: v for k, v in raw_state.items() if isinstance(v, dict)
+            }
+            scoped_state[state_scope] = current_map
+            self._storage.save_state(site_name, scoped_state)
+        else:
+            self._storage.save_state(site_name, current_map)
         logger.info(f"[{site_name}] 상태 저장 완료 — {len(current)}건")
+
+    @staticmethod
+    def _extract_stock_previous(
+        raw_state: dict[str, Any],
+        state_scope: str | None,
+    ) -> dict[str, bool]:
+        """URL 스코프 또는 레거시 플랫 상태 딕셔너리에서 이전 재고 맵을 추출한다."""
+        if state_scope is not None:
+            scoped = raw_state.get(state_scope)
+            if isinstance(scoped, dict):
+                return {str(k): bool(v) for k, v in scoped.items()}
+            return {str(k): v for k, v in raw_state.items() if isinstance(v, bool)}
+
+        return {str(k): v for k, v in raw_state.items() if isinstance(v, bool)}
 
     # ── 가격 비교 (steam / gog / epic …) ──────────────────────────────────
     async def compare_price(
@@ -53,6 +77,7 @@ class Comparator:
         current: list[PriceResult],
         products_config: list[dict[str, Any]],
         dry_run: bool = False,
+        formatter: Callable[[PriceResult, float], str] | None = None,
     ) -> None:
         """이전 가격과 비교해 목표가 도달 또는 무료 전환 시 알림을 발송한다."""
         # product_id → target_price 맵 생성
@@ -91,10 +116,14 @@ class Comparator:
                 logger.debug(f"[{site_name}] 쿨다운 중 — {alert_key}")
                 continue
 
-            message = self._format_price_message(result, target_price)
-            await self._notifier.send(message, dry_run=dry_run)
+            message = (
+                formatter(result, target_price)
+                if formatter is not None
+                else self._format_price_message(result, target_price)
+            )
+            sent = await self._notifier.send(message, dry_run=dry_run)
 
-            if not dry_run:
+            if not dry_run and sent:
                 self._alert_history.record(alert_key, current_price=result.current_price)
 
         # 현재 가격 상태 저장

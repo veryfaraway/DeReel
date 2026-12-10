@@ -46,6 +46,7 @@
 | 💸 Steam 가격 감시 | 앱 / 패키지 / 번들 목표가 도달 시 알림 | ✅ Phase 1-B |
 | 🎮 GOG 가격 감시 | 목표가 도달 시 알림 | ✅ Phase 1-B |
 | 🎁 Epic 무료 게임 알림 | 무료 배포 시작 즉시 알림 (watchlist 지원) | ✅ Phase 1-B |
+| 🎬 Apple TV 영화 가격 감시 | 한국 스토어 구매가 목표가 도달 시 알림 | ✅ Phase 1-B |
 | 🛒 쿠팡 가격 감시 | 파트너스 공식 API 사용 | ⬜ Phase 2-A |
 | 📦 Amazon 가격 감시 | Playwright 헤드리스 브라우저 | ⬜ Phase 2-A |
 | 📊 가격 트렌드 대시보드 | Grafana 기반 가격 이력 시각화 | ⬜ Phase 2-B |
@@ -63,6 +64,7 @@
         │
         ├── config/stock.yaml    → apple_refurb
         ├── config/games.yaml    → steam / gog / epic
+        ├── config/movies.yaml   → apple_tv
         └── config/shopping.yaml → amazon / coupang (예정)
         │
         ▼
@@ -71,6 +73,7 @@
   ├── steam.py          Store API (app / package / bundle)
   ├── gog.py            비공식 REST API
   ├── epic.py           무료 프로모션 API (watchlist 필터링 지원)
+  ├── apple_tv.py       UTS v3 API (한국 스토어 영화 구매가)
   ├── coupang.py        파트너스 API                          [예정]
   └── amazon.py         Playwright                            [예정]
         │
@@ -123,6 +126,7 @@ cp .env.example .env
 |---|---|
 | `config/stock.yaml` | 재고 감시 (Apple 리퍼비시) |
 | `config/games.yaml` | 게임 가격·무료 감시 (Steam, GOG, Epic) |
+| `config/movies.yaml` | 영화 구매가 감시 (Apple TV) |
 | `config/shopping.yaml` | 쇼핑몰 가격 감시 (Amazon, 쿠팡 — 예정) |
 
 **가격 감시 예시** (`config/games.yaml`):
@@ -190,10 +194,12 @@ uv run python -m dereel.run --config config/games.yaml
 dereel/
 ├── .github/
 │   └── workflows/
+│       ├── ci.yml                PR/Push 품질 검사 (ruff, mypy, pytest)
 │       └── crawl.yml             통합 크롤러 (매시간, interval_hours로 제어)
 ├── config/
 │   ├── stock.yaml                재고 감시 (apple_refurb)
 │   ├── games.yaml                게임 가격/무료 감시 (steam, gog, epic)
+│   ├── movies.yaml               영화 구매가 감시 (apple_tv)
 │   └── shopping.yaml             쇼핑 가격 감시 (amazon, coupang — 예정)
 ├── dereel/
 │   ├── core/                     핵심 모듈 (비교, 알림, 저장, 스케줄)

@@ -3,7 +3,7 @@ from typing import Any
 
 from loguru import logger
 
-from dereel.core.base_crawler import BaseCrawler
+from dereel.core.base_crawler import PriceCrawler
 from dereel.models.price_result import PriceResult
 
 FREE_GAMES_URL = "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions"
@@ -16,12 +16,9 @@ COUNTRY_TO_LOCALE: dict[str, str] = {
 }
 
 
-class EpicCrawler(BaseCrawler):
+class EpicCrawler(PriceCrawler):
 
     site_name = "epic"
-
-    async def fetch(self, url: str) -> list[PriceResult]:
-        return []
 
     async def fetch_products(
         self,
@@ -89,11 +86,11 @@ class EpicCrawler(BaseCrawler):
         catalog_ns = item.get("catalogNs") or {}
         mappings = catalog_ns.get("mappings") or []
         if mappings and isinstance(mappings, list) and mappings[0].get("pageSlug"):
-            return mappings[0]["pageSlug"]
+            return str(mappings[0]["pageSlug"])
 
         offer_mappings = item.get("offerMappings") or []
         if offer_mappings and isinstance(offer_mappings, list) and offer_mappings[0].get("pageSlug"):
-            return offer_mappings[0]["pageSlug"]
+            return str(offer_mappings[0]["pageSlug"])
 
         raw = item.get("productSlug") or item.get("urlSlug") or item.get("id", "")
         return str(raw).split("/")[0]

@@ -122,7 +122,7 @@ async def main():
         for r in found:
             print(f'      - product_id: "{r["product_id"]}"')
             print(f'        name: "{r["title"]}"')
-            print(f'        target_price: 0.00  # 직접 설정 필요')
+            print('        target_price: 0.00  # 직접 설정 필요')
         print()
 
     not_found = [r for r in results if r["status"] != "OK"]

@@ -1,0 +1,37 @@
+name: DeReel — CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "data/**"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "data/**"
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint (ruff)
+        run: uv run ruff check dereel/ tests/
+
+      - name: Typecheck (mypy)
+        run: uv run mypy dereel/
+
+      - name: Test (pytest)
+        run: uv run pytest -v
