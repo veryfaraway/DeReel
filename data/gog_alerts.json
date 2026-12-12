@@ -1,7 +1,7 @@
 {
   "gog:1207666253:price": {
-    "last_sent_at": 1781700639.611753,
-    "last_alerted_price": 4.99
+    "last_sent_at": 1797051461.418161,
+    "last_alerted_price": 3.99
   },
   "gog:1207658878:price": {
     "last_sent_at": 1781700639.954025,
@@ -12,23 +12,23 @@
     "last_alerted_price": 3.49
   },
   "gog:1207666293:price": {
-    "last_sent_at": 1793312339.697647,
-    "last_alerted_price": 2.99
-  },
-  "gog:1440410803:price": {
-    "last_sent_at": 1793312340.044359,
+    "last_sent_at": 1797051461.788556,
     "last_alerted_price": 2.09
   },
+  "gog:1440410803:price": {
+    "last_sent_at": 1797051462.152219,
+    "last_alerted_price": 2.99
+  },
   "gog:1528148981:price": {
-    "last_sent_at": 1790264460.021189,
-    "last_alerted_price": 3.49
+    "last_sent_at": 1797051462.517364,
+    "last_alerted_price": 2.79
   },
   "gog:1207664663:price": {
     "last_sent_at": 1781700641.622956,
     "last_alerted_price": 3.99
   },
   "gog:1207658833:price": {
-    "last_sent_at": 1795641840.224242,
+    "last_sent_at": 1797051462.872718,
     "last_alerted_price": 3.29
   }
 }
