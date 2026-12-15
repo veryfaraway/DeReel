@@ -6,15 +6,18 @@ targets:
     enabled: true
     dry_run: false
     products:
-      - app_id: "32360"
-        name: "The Secret of Monkey Island: Special Edition"
-        target_price: 5000
       - bundle_id: "6588"
         name: "Monkey Island Collection"
         target_price: 20000
-      - app_id: "6010"
-        name: "Indiana Jones® and the Fate of Atlantis"
+      - app_id: "730830"
+        name: "Escape from Monkey Island™"
         target_price: 2500
+      - app_id: "31170"
+        name: "Tales of Monkey Island Complete Pack"
+        target_price: 5000
+      - app_id: "2060130"
+        name: "Return to Monkey Island"
+        target_price: 7000
       - package_id: "2102"
         name: "LucasArts Adventure Pack"
         target_price: 8000
@@ -29,23 +32,17 @@ targets:
     enabled: true
     dry_run: false
     products:
-      - product_id: "1207666253"
-        name: "The Secret of Monkey Island™: Special Edition"
+      - product_id: "1885026907"
+        name: "Escape from Monkey Island™"
+        target_price: 2.99
+      - product_id: "1207659066"
+        name: "Tales of Monkey Island: Complete Season"
         target_price: 3.99
+      - product_id: "1436760537"
+        name: "Return to Monkey Island"
+        target_price: 5.99
       - product_id: "1207658878"
         name: "King's Quest 1+2+3"
-        target_price: 3.99
-      - product_id: "1425039730"
-        name: "Monkey Island™ 2 Special Edition: LeChuck's Revenge™"
-        target_price: 3.99
-      - product_id: "1207666293"
-        name: "Indiana Jones® and the Fate of Atlantis™"
-        target_price: 3.99
-      - product_id: "1440410803"
-        name: "Indiana Jones® and the Last Crusade™"
-        target_price: 3.99
-      - product_id: "1528148981"
-        name: "The Curse of Monkey Island™"
         target_price: 3.99
       - product_id: "1207658839"
         name: "King's Quest 4+5+6"
