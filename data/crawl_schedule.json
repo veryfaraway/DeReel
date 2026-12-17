@@ -4,10 +4,10 @@
     "apple_refurb:https://www.apple.com/kr/shop/refurbished/mac": 1778070215.484579,
     "apple_refurb:https://www.apple.com/shop/refurbished/airpods": 1795193182.629953,
     "apple_refurb:https://www.apple.com/kr/shop/refurbished/airpods": 1795193184.397535,
-    "steam": 1797528674.081461,
+    "steam": 1797543755.382398,
     "gog": 1797528677.100335,
     "epic": 1797528678.130058,
-    "apple_refurb:https://www.apple.com/shop/refurbished/homepod": 1797528686.418926,
+    "apple_refurb:https://www.apple.com/shop/refurbished/homepod": 1797543763.615305,
     "apple_tv": 1797528678.666859
   },
   "failures": {
@@ -19,7 +19,7 @@
     "apple_refurb": {
       "consecutive_failures": 0,
       "last_error_message": "",
-      "updated_at": "2026-12-17T17:31:26.419454+00:00"
+      "updated_at": "2026-12-17T21:42:43.615792+00:00"
     }
   }
 }

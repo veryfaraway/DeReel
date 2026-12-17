@@ -6,5 +6,13 @@
   "steam:32310:price": {
     "last_sent_at": 1790885836.660386,
     "last_alerted_price": 2340.0
+  },
+  "steam:31170:price": {
+    "last_sent_at": 1797543754.996599,
+    "last_alerted_price": 4650.0
+  },
+  "steam:2060130:price": {
+    "last_sent_at": 1797543755.378963,
+    "last_alerted_price": 6750.0
   }
 }
