@@ -158,5 +158,9 @@
   "epic:my-time-at-sandrock:free": {
     "last_sent_at": 1797528678.128847,
     "last_alerted_price": 0.0
+  },
+  "epic:plateup-a99631:free": {
+    "last_sent_at": 1797635833.038334,
+    "last_alerted_price": 0.0
   }
 }
