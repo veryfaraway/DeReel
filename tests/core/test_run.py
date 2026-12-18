@@ -180,3 +180,84 @@ targets:
     assert storage.get_consecutive_failures("failing_site") == 3
     mock_send.assert_awaited_once()
     assert "크롤러 연속 실패" in mock_send.call_args.args[0]
+
+
+@pytest.mark.asyncio
+async def test_run_isolates_failures_per_url_and_includes_url_in_alert(monkeypatch, tmp_path):
+    data_dir = tmp_path / "data"
+    storage = JsonStorage(data_dir=str(data_dir))
+    url_fail = "https://example.com/refurb/fail"
+    url_ok = "https://example.com/refurb/ok"
+    fail_key = f"mixed_stock:{url_fail}"
+    ok_key = f"mixed_stock:{url_ok}"
+
+    storage.increment_failures(fail_key, "err1")
+    storage.increment_failures(fail_key, "err2")
+
+    class _MixedStockCrawler(StockCrawler):
+        site_name = "mixed_stock"
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def fetch(self, url: str) -> list[StockResult]:
+            if url == url_fail:
+                raise ValueError(f"HTTP 404 응답 — {url}")
+            return [
+                StockResult(
+                    site=self.site_name,
+                    product_id="HOMEPOD1",
+                    name="Refurbished HomePod",
+                    price=249.0,
+                    currency="USD",
+                    in_stock=True,
+                    url=url,
+                )
+            ]
+
+    config_file = tmp_path / "targets.yaml"
+    config_file.write_text(
+        f"""
+targets:
+  - site: mixed_stock
+    type: stock
+    interval_hours: 4
+    url: {url_fail}
+    enabled: true
+    dry_run: false
+  - site: mixed_stock
+    type: stock
+    interval_hours: 4
+    url: {url_ok}
+    enabled: true
+    dry_run: false
+""".strip()
+    )
+
+    sent_messages: list[str] = []
+
+    class _FakeNotifier:
+        async def send(self, message: str, dry_run: bool = False) -> bool:
+            sent_messages.append(message)
+            return True
+
+    monkeypatch.setattr(
+        run_module,
+        "get_settings",
+        lambda: SimpleNamespace(storage_type="json", data_dir=str(data_dir)),
+    )
+    monkeypatch.setattr(run_module, "Notifier", _FakeNotifier)
+    monkeypatch.setitem(run_module.CRAWLER_REGISTRY, "mixed_stock", _MixedStockCrawler)
+
+    await run_module.run(str(config_file))
+
+    assert storage.get_consecutive_failures(fail_key) == 3
+    assert storage.get_consecutive_failures(ok_key) == 0
+    alert_msgs = [msg for msg in sent_messages if "크롤러 연속 실패" in msg]
+    assert len(alert_msgs) == 1
+    assert f"🔗 URL: {url_fail}" in alert_msgs[0]
+    assert "HTTP 404 응답" in alert_msgs[0]
+    assert storage.load_state("mixed_stock") == {url_ok: {"HOMEPOD1": True}}

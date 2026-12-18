@@ -99,16 +99,19 @@ async def run(config_path: str) -> None:
                     )
 
             storage.save_crawled_at(schedule_key, datetime.now(UTC))
-            storage.reset_failures(site)
+            storage.reset_failures(schedule_key)
 
         except Exception as e:
-            failures_count = storage.increment_failures(site, str(e))
-            logger.error(f"[{site}] 크롤링 실패 ({failures_count}회 연속) — {e}")
+            failures_count = storage.increment_failures(schedule_key, str(e))
+            target_label = f"{site} ({url_key})" if url_key else site
+            logger.error(f"[{target_label}] 크롤링 실패 ({failures_count}회 연속) — {e}")
 
             if failures_count >= 3:
+                url_line = f"🔗 URL: {url_key}\n" if url_key else ""
                 await notifier.send(
                     f"🚨 [DeReel 경보] 크롤러 연속 실패\n\n"
                     f"🌐 사이트: {site}\n"
+                    f"{url_line}"
                     f"💥 오류: {e}\n"
                     f"🔁 연속 실패 횟수: {failures_count}회",
                     dry_run=dry_run,

@@ -47,11 +47,12 @@ HTML_WITH_BAD_TILE = _make_html([TILE_AIRPODS_PRO, TILE_MISSING_PRICE])
 
 
 # ── Playwright 모킹 헬퍼 ──────────────────────────────────────────────────────
-def _make_mock_browser(html: str) -> AsyncMock:
-    """html을 반환하는 mock browser를 생성한다."""
+def _make_mock_browser(html: str, status: int | None = 200) -> AsyncMock:
+    """html과 HTTP 응답 상태를 반환하는 mock browser를 생성한다."""
     mock_page = AsyncMock()
     mock_page.content = AsyncMock(return_value=html)
-    mock_page.goto = AsyncMock()
+    goto_return = None if status is None else MagicMock(status=status)
+    mock_page.goto = AsyncMock(return_value=goto_return)
     mock_page.close = AsyncMock()
 
     mock_browser = AsyncMock()
@@ -150,6 +151,45 @@ async def test_fetch_raises_when_bootstrap_missing():
         async with AppleRefurbCrawler() as crawler:
             with pytest.raises(ValueError):
                 await crawler.fetch("https://www.apple.com/kr/shop/refurbished/airpods")
+
+
+@pytest.mark.asyncio
+async def test_fetch_raises_on_http_404():
+    """HTTP 404 응답이면 page.content()를 파싱하지 않고 ValueError를 raise한다."""
+    mock_browser = _make_mock_browser(HTML_NO_BOOTSTRAP, status=404)
+    mock_ap = _make_mock_pw(mock_browser)
+    mock_page = mock_browser.new_page.return_value
+
+    with patch("dereel.crawlers.apple_refurb.async_playwright", return_value=mock_ap):
+        async with AppleRefurbCrawler() as crawler:
+            with pytest.raises(ValueError, match="HTTP 404"):
+                await crawler.fetch("https://www.apple.com/shop/refurbished/airpods")
+
+    mock_page.content.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_fetch_raises_on_http_500():
+    """HTTP 500 응답이면 ValueError를 raise한다."""
+    mock_browser = _make_mock_browser(HTML_NO_BOOTSTRAP, status=500)
+    mock_ap = _make_mock_pw(mock_browser)
+
+    with patch("dereel.crawlers.apple_refurb.async_playwright", return_value=mock_ap):
+        async with AppleRefurbCrawler() as crawler:
+            with pytest.raises(ValueError, match="HTTP 500"):
+                await crawler.fetch("https://www.apple.com/shop/refurbished/homepod")
+
+
+@pytest.mark.asyncio
+async def test_fetch_raises_when_goto_returns_none():
+    """page.goto()가 None을 반환하면 ValueError를 raise한다."""
+    mock_browser = _make_mock_browser(HTML_NO_BOOTSTRAP, status=None)
+    mock_ap = _make_mock_pw(mock_browser)
+
+    with patch("dereel.crawlers.apple_refurb.async_playwright", return_value=mock_ap):
+        async with AppleRefurbCrawler() as crawler:
+            with pytest.raises(ValueError, match="HTTP 응답 없음"):
+                await crawler.fetch("https://www.apple.com/shop/refurbished/homepod")
 
 
 # ── 클래스 변수 검증 ──────────────────────────────────────────────────────────

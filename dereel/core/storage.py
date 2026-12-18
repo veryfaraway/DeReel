@@ -109,7 +109,7 @@ class JsonStorage(Storage):
         data["schedules"][key] = timestamp.timestamp()
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2))
 
-    def get_consecutive_failures(self, site: str) -> int:
+    def get_consecutive_failures(self, key: str) -> int:
         path = self._crawl_path()
         if not path.exists():
             return 0
@@ -117,9 +117,9 @@ class JsonStorage(Storage):
             data: dict[str, Any] = json.loads(path.read_text())
         except Exception:
             return 0
-        return int(data.get("failures", {}).get(site, {}).get("consecutive_failures", 0))
+        return int(data.get("failures", {}).get(key, {}).get("consecutive_failures", 0))
 
-    def increment_failures(self, site: str, error_message: str) -> int:
+    def increment_failures(self, key: str, error_message: str) -> int:
         path = self._crawl_path()
         data: dict[str, Any] = json.loads(path.read_text()) if path.exists() else {}
 
@@ -131,10 +131,12 @@ class JsonStorage(Storage):
             }
 
         failures: dict[str, Any] = data["failures"]
-        record: dict[str, Any] = failures.get(site, {"consecutive_failures": 0, "last_error_message": ""})
+        record: dict[str, Any] = failures.get(
+            key, {"consecutive_failures": 0, "last_error_message": ""}
+        )
         new_count = int(record.get("consecutive_failures", 0)) + 1
 
-        failures[site] = {
+        failures[key] = {
             "consecutive_failures": new_count,
             "last_error_message": error_message,
             "updated_at": datetime.now(UTC).isoformat(),
@@ -143,7 +145,7 @@ class JsonStorage(Storage):
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2))
         return new_count
 
-    def reset_failures(self, site: str) -> None:
+    def reset_failures(self, key: str) -> None:
         path = self._crawl_path()
         if not path.exists():
             return
@@ -159,8 +161,8 @@ class JsonStorage(Storage):
                 "failures": {},
             }
 
-        if site in data["failures"]:
-            data["failures"][site] = {
+        if key in data["failures"]:
+            data["failures"][key] = {
                 "consecutive_failures": 0,
                 "last_error_message": "",
                 "updated_at": datetime.now(UTC).isoformat(),

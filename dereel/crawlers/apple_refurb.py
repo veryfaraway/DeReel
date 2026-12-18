@@ -29,7 +29,11 @@ class AppleRefurbCrawler(StockCrawler):
         logger.info(f"[{self.site_name}] 크롤링 시작 — {url}")
         page = await self._browser.new_page()
         try:
-            await page.goto(url, wait_until="networkidle", timeout=60_000)
+            response = await page.goto(url, wait_until="networkidle", timeout=60_000)
+            if response is None:
+                raise ValueError(f"HTTP 응답 없음 — {url}")
+            if response.status >= 400:
+                raise ValueError(f"HTTP {response.status} 응답 — {url}")
             html = await page.content()
         finally:
             await page.close()
