@@ -4,22 +4,22 @@
     "apple_refurb:https://www.apple.com/kr/shop/refurbished/mac": 1778070215.484579,
     "apple_refurb:https://www.apple.com/shop/refurbished/airpods": 1795193182.629953,
     "apple_refurb:https://www.apple.com/kr/shop/refurbished/airpods": 1795193184.397535,
-    "steam": 1797556147.769226,
-    "gog": 1797556150.061224,
-    "epic": 1797556150.526115,
-    "apple_refurb:https://www.apple.com/shop/refurbished/homepod": 1797543763.615305,
-    "apple_tv": 1797556150.761226
+    "steam": 1797579500.965505,
+    "gog": 1797579504.265981,
+    "epic": 1797579504.481379,
+    "apple_refurb:https://www.apple.com/shop/refurbished/homepod": 1797579513.03144,
+    "apple_tv": 1797579504.724022
   },
   "failures": {
     "epic": {
       "consecutive_failures": 0,
       "last_error_message": "",
-      "updated_at": "2026-12-18T01:09:10.526576+00:00"
+      "updated_at": "2026-12-18T07:38:24.481768+00:00"
     },
     "apple_refurb": {
-      "consecutive_failures": 2,
-      "last_error_message": "REFURB_GRID_BOOTSTRAP 미발견 — 페이지 구조 변경 가능성",
-      "updated_at": "2026-12-18T01:09:16.407469+00:00"
+      "consecutive_failures": 0,
+      "last_error_message": "",
+      "updated_at": "2026-12-18T07:38:33.031869+00:00"
     }
   }
 }
