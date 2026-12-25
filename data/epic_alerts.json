@@ -178,5 +178,9 @@
   "epic:sea-of-stars-sunset-edition-c9cf97:free": {
     "last_sent_at": 1798131516.570046,
     "last_alerted_price": 0.0
+  },
+  "epic:deathloop:free": {
+    "last_sent_at": 1798217940.547847,
+    "last_alerted_price": 0.0
   }
 }
