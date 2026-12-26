@@ -182,5 +182,9 @@
   "epic:deathloop:free": {
     "last_sent_at": 1798217940.547847,
     "last_alerted_price": 0.0
+  },
+  "epic:unbeatable-e0ea49:free": {
+    "last_sent_at": 1798327112.466668,
+    "last_alerted_price": 0.0
   }
 }
