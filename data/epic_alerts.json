@@ -190,5 +190,9 @@
   "epic:monument-valley-3-e8f642:free": {
     "last_sent_at": 1798391679.812673,
     "last_alerted_price": 0.0
+  },
+  "epic:alien-isolation:free": {
+    "last_sent_at": 1798489919.382076,
+    "last_alerted_price": 0.0
   }
 }
