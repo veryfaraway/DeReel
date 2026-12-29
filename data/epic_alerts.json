@@ -194,5 +194,9 @@
   "epic:alien-isolation:free": {
     "last_sent_at": 1798489919.382076,
     "last_alerted_price": 0.0
+  },
+  "epic:the-survivalists-a43bfc:free": {
+    "last_sent_at": 1798572768.993845,
+    "last_alerted_price": 0.0
   }
 }
