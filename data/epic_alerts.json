@@ -198,5 +198,9 @@
   "epic:the-survivalists-a43bfc:free": {
     "last_sent_at": 1798572768.993845,
     "last_alerted_price": 0.0
+  },
+  "epic:another-crabs-treasure-643c46:free": {
+    "last_sent_at": 1798649135.65456,
+    "last_alerted_price": 0.0
   }
 }
