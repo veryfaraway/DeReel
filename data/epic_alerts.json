@@ -202,5 +202,9 @@
   "epic:another-crabs-treasure-643c46:free": {
     "last_sent_at": 1798649135.65456,
     "last_alerted_price": 0.0
+  },
+  "epic:payday-3:free": {
+    "last_sent_at": 1798745045.269568,
+    "last_alerted_price": 0.0
   }
 }
